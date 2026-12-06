@@ -1,0 +1,55 @@
+// api/prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// How the six base ability scores were set. The server checks each method's rules.
+enum AbilityMethod {
+  POINT_BUY
+  STANDARD_ARRAY
+  ROLLED
+}
+
+model User {
+  id           Int         @id @default(autoincrement())
+  email        String      @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime    @default(now())
+  characters   Character[]
+}
+
+// Only the CHOICES are stored (race, class, level, base scores, skills).
+// Modifiers, hit points, saving throws and so on are calculated from them
+// every time (see src/rules), so they can never drift out of date.
+model Character {
+  id             Int           @id @default(autoincrement())
+  userId         Int
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name           String
+  race           String // key from the reference data, e.g. "elf"
+  characterClass String // e.g. "wizard"
+  level          Int           @default(1)
+  alignment      String? // e.g. "chaotic-good"
+  background     String?
+  abilityMethod  AbilityMethod
+  // Base scores, before racial bonuses
+  strength       Int
+  dexterity      Int
+  constitution   Int
+  intelligence   Int
+  wisdom         Int
+  charisma       Int
+  skills         String[] // proficient skill keys, e.g. ["arcana", "history"]
+  currentHp      Int
+  notes          String?       @db.Text
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([userId])
+}
