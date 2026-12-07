@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+/* Theme: parchment, ink and a deep red accent */
+@theme {
+  --font-display: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+  --color-parchment: #fbf3df;
+  --color-ink: #2a1f14;
+}
+
+@layer base {
+  body {
+    @apply bg-parchment text-ink antialiased;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+  }
+}
+
+/* Printing a character sheet: white paper, no navigation or buttons */
+@media print {
+  body {
+    background: white;
+  }
+  @page {
+    margin: 12mm;
+  }
+}
