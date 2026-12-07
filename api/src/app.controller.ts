@@ -1,12 +1,15 @@
 import { Controller, Get } from '@nestjs/common';
-import { AppService } from './app.service.js';
 
 @Controller()
 export class AppController {
-  constructor(private readonly appService: AppService) {}
-
   @Get()
-  getHello(): string {
-    return this.appService.getHello();
+  root() {
+    return { name: 'Character Forge API', status: 'ok' };
+  }
+
+  // Hosting platforms (Render, etc.) ping this to check the service is alive
+  @Get('health')
+  health() {
+    return { status: 'ok' };
   }
 }
